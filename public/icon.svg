@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="116" fill="#133C47" />
+  <rect x="14" y="14" width="484" height="484" rx="102" stroke="#FBF8F3" stroke-opacity="0.9" stroke-width="10" />
+  <!-- Subtle retro pin stripe along top badge -->
+  <path d="M52 54h408" stroke="#14B8A6" stroke-width="6" stroke-linecap="round" stroke-opacity="0.55" />
+  <defs>
+    <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#5EEAD4" />
+      <stop offset="55%" stop-color="#14B8A6" />
+      <stop offset="100%" stop-color="#0F766E" />
+    </radialGradient>
+    <linearGradient id="pinGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F5EFE6" />
+    </linearGradient>
+  </defs>
+  <!-- Classic White Bowling Pin -->
+  <path
+    d="M326 92c24 0 42 18 42 42 0 18-10 30-16 44-5 12-5 22 4 36 17 26 28 58 28 96 0 48-20 92-58 92s-58-44-58-92c0-38 11-70 28-96 9-14 9-24 4-36-6-14-16-26-16-44 0-24 18-42 42-42z"
+    fill="url(#pinGrad)"
+  />
+  <!-- Twin Berry Neck Stripes -->
+  <rect x="299" y="170" width="54" height="12" rx="6" fill="#F43F5E" />
+  <rect x="296" y="190" width="60" height="10" rx="5" fill="#F43F5E" />
+  <!-- Glossy Teal Bowling Ball -->
+  <circle cx="204" cy="306" r="118" fill="url(#ballGrad)" />
+  <circle cx="204" cy="306" r="115" stroke="#FBF8F3" stroke-opacity="0.45" stroke-width="5" />
+  <!-- Finger holes -->
+  <circle cx="174" cy="254" r="13" fill="#133C47" />
+  <circle cx="216" cy="244" r="13" fill="#133C47" />
+  <circle cx="202" cy="286" r="15" fill="#133C47" />
+  <!-- Playful Sparkle -->
+  <path
+    d="M124 142l14-28 14 28 28 14-28 14-14 28-14-28-28-14 28-14z"
+    fill="#2DD4BF"
+  />
+  <circle cx="394" cy="116" r="10" fill="#F43F5E" />
+</svg>
