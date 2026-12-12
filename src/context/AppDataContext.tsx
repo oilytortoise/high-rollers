@@ -72,6 +72,23 @@ function makeInviteCode(len = 4): string {
   return out;
 }
 
+function makeClubInviteCode(len = 10): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const bytes = new Uint8Array(len);
+    crypto.getRandomValues(bytes);
+    for (let i = 0; i < len; i++) {
+      out += chars[bytes[i] % chars.length];
+    }
+  } else {
+    for (let i = 0; i < len; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+    }
+  }
+  return `HR-${out}`;
+}
+
 export interface LogGameInput {
   player_id?: string;
   game_type: GameType;
@@ -151,10 +168,18 @@ export interface AppDataContextValue {
   loading: boolean;
   authError: string | null;
   clearAuthError: () => void;
+  needsPasswordSetup: boolean;
+  completePasswordSetup: (password: string) => Promise<void>;
   switchDemoUser: (userId: string) => void;
   resetDemoData: () => void;
+  checkClubInvite: (code: string, email?: string) => Promise<{ valid: boolean; reason?: string }>;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, displayName: string) => Promise<{ needsEmailConfirmation: boolean }>;
+  signUp: (
+    email: string,
+    password: string,
+    displayName: string,
+    inviteCode: string,
+  ) => Promise<{ needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
   getProfile: (id?: string | null) => Profile | undefined;
   logGame: (input: LogGameInput) => Promise<Game>;
@@ -325,6 +350,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [authUserId, setAuthUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(!isDemoMode);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [needsPasswordSetup, setNeedsPasswordSetup] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return /type=(invite|recovery)/.test(window.location.hash);
+  });
 
   useEffect(() => {
     if (!isDemoMode) return;
@@ -445,7 +474,12 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setNeedsPasswordSetup(true);
+      } else if (event === 'SIGNED_OUT') {
+        setNeedsPasswordSetup(false);
+      }
       const uidVal = session?.user?.id ?? null;
       setAuthUserId(uidVal);
       if (uidVal) {
@@ -492,6 +526,43 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const clearAuthError = useCallback(() => setAuthError(null), []);
 
+  const checkClubInvite = useCallback(
+    async (code: string, email?: string): Promise<{ valid: boolean; reason?: string }> => {
+      const normalized = code.trim().toUpperCase();
+      if (!normalized) {
+        return { valid: false, reason: 'An invitation code is required to join High-Rollers.' };
+      }
+
+      if (isDemoMode || !supabase) {
+        const match = state.clubInvites.find(
+          (inv) => inv.status === 'pending' && inv.code.toUpperCase() === normalized,
+        );
+        if (!match) {
+          return { valid: false, reason: 'This invite code is invalid, revoked, or has already been used.' };
+        }
+        if (match.email && email?.trim() && match.email.trim().toLowerCase() !== email.trim().toLowerCase()) {
+          return { valid: false, reason: 'This invite was issued for a different email address.' };
+        }
+        return { valid: true };
+      }
+
+      const { data, error } = await supabase.rpc('check_club_invite', {
+        p_code: normalized,
+        p_email: email?.trim() || null,
+      });
+
+      if (error) {
+        return { valid: false, reason: error.message };
+      }
+      const parsed = data as { valid?: boolean; reason?: string } | null;
+      return {
+        valid: Boolean(parsed?.valid),
+        reason: parsed?.reason,
+      };
+    },
+    [isDemoMode, state.clubInvites],
+  );
+
   const signIn = useCallback(async (email: string, password: string) => {
     if (!supabase) return;
     setAuthError(null);
@@ -502,22 +573,59 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string, displayName: string) => {
-    if (!supabase) return { needsEmailConfirmation: false };
+  const signUp = useCallback(
+    async (email: string, password: string, displayName: string, inviteCode: string) => {
+      if (!supabase) return { needsEmailConfirmation: false };
+      setAuthError(null);
+      const normalizedCode = inviteCode.trim().toUpperCase();
+      if (!normalizedCode) {
+        const msg = 'An invitation code is required to join High-Rollers.';
+        setAuthError(msg);
+        throw new Error(msg);
+      }
+
+      const check = await checkClubInvite(normalizedCode, email);
+      if (!check.valid) {
+        const msg = check.reason || 'This invite code is invalid, revoked, or has already been used.';
+        setAuthError(msg);
+        throw new Error(msg);
+      }
+
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            display_name: displayName,
+            invite_code: normalizedCode,
+          },
+          emailRedirectTo: window.location.origin,
+        },
+      });
+      if (error) {
+        const friendly = error.message.includes('Database error saving new user')
+          ? 'This invite code is invalid, revoked, or has already been used. Ask a club admin for a fresh invite.'
+          : error.message;
+        setAuthError(friendly);
+        throw error;
+      }
+      return { needsEmailConfirmation: Boolean(data.user && !data.session) };
+    },
+    [checkClubInvite],
+  );
+
+  const completePasswordSetup = useCallback(async (password: string) => {
+    if (!supabase) return;
     setAuthError(null);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { display_name: displayName },
-        emailRedirectTo: window.location.origin,
-      },
-    });
+    const { error } = await supabase.auth.updateUser({ password });
     if (error) {
       setAuthError(error.message);
       throw error;
     }
-    return { needsEmailConfirmation: Boolean(data.user && !data.session) };
+    setNeedsPasswordSetup(false);
+    if (typeof window !== 'undefined' && window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
   }, []);
 
   const signOut = useCallback(async () => {
@@ -2528,7 +2636,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (!currentUser) throw new Error('Sign in required');
       const invite: ClubInvite = {
         id: uid('inv'),
-        code: `HR-${makeInviteCode(5)}`,
+        code: makeClubInviteCode(),
         email: email?.trim() || null,
         invited_by: currentUser.id,
         status: 'pending',
@@ -2581,11 +2689,30 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       if (!isDemoMode && supabase) {
         const { data, error } = await supabase.functions.invoke('admin-users', {
-          body: { action: 'invite_email', email: cleanEmail, displayName },
+          body: {
+            action: 'invite_email',
+            email: cleanEmail,
+            displayName,
+            redirectTo: window.location.origin,
+          },
         });
         if (error) return { ok: false, error: error.message };
         if (data?.error) return { ok: false, error: data.error };
-        await createClubInvite(cleanEmail);
+
+        if (currentUser) {
+          try {
+            await supabase.from('club_invites').insert({
+              code: makeClubInviteCode(),
+              email: cleanEmail,
+              invited_by: currentUser.id,
+              status: 'accepted',
+              accepted_by: data?.user?.id ?? null,
+            });
+          } catch {
+            // Non-blocking audit insert
+          }
+        }
+        await fetchSupabaseState();
         return { ok: true };
       }
 
@@ -2609,7 +2736,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }));
       return { ok: true };
     },
-    [isDemoMode, createClubInvite],
+    [isDemoMode, createClubInvite, currentUser, fetchSupabaseState],
   );
 
   const deleteUser = useCallback(
@@ -2904,8 +3031,11 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     loading,
     authError,
     clearAuthError,
+    needsPasswordSetup,
+    completePasswordSetup,
     switchDemoUser,
     resetDemoData,
+    checkClubInvite,
     signIn,
     signUp,
     signOut,

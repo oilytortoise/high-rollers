@@ -1920,11 +1920,15 @@ export const AdminPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            navigator.clipboard?.writeText(inv.code);
+                            navigator.clipboard?.writeText(
+                              `${window.location.origin}/?invite=${inv.code}`,
+                            );
                             setCopiedCode(inv.code);
+                            notifyFeedback('Copied invite link!');
                             setTimeout(() => setCopiedCode(null), 1500);
                           }}
                           className="text-teal-700 cursor-pointer"
+                          title="Copy invite link"
                         >
                           {copiedCode === inv.code ? (
                             <Check className="h-3 w-3" />

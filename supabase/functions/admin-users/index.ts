@@ -15,6 +15,7 @@ interface AdminUsersBody {
   email?: string;
   displayName?: string;
   userId?: string;
+  redirectTo?: string;
 }
 
 serve(async (req: Request) => {
@@ -76,10 +77,17 @@ serve(async (req: Request) => {
         );
       }
 
+      const rawRedirectTo = body.redirectTo?.trim();
+      const safeRedirectTo =
+        rawRedirectTo && (rawRedirectTo.startsWith("https://") || rawRedirectTo.startsWith("http://"))
+          ? rawRedirectTo
+          : undefined;
+
       const { data, error } = await adminClient.auth.admin.inviteUserByEmail(email, {
         data: {
           display_name: body.displayName?.trim() || email.split("@")[0],
         },
+        ...(safeRedirectTo ? { redirectTo: safeRedirectTo } : {}),
       });
 
       if (error) {
