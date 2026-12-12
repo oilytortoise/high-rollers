@@ -10,12 +10,13 @@ import { ProfilePage } from '@/pages/ProfilePage';
 import { AdminPage } from '@/pages/AdminPage';
 
 const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser, isDemoMode, loading, signIn, signUp, authError } = useAppData();
+  const { currentUser, isDemoMode, loading, signIn, signUp, authError, clearAuthError } = useAppData();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   if (loading) {
     return (
@@ -53,13 +54,31 @@ const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               </div>
             )}
 
+            {authNotice && (
+              <div className="p-3 rounded-2xl bg-teal-50 border-2 border-teal-200 text-xs font-semibold text-teal-800">
+                {authNotice}
+              </div>
+            )}
+
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
                 setSubmitting(true);
+                setAuthNotice(null);
                 try {
-                  if (mode === 'signin') await signIn(email, password);
-                  else await signUp(email, password, displayName);
+                  if (mode === 'signin') {
+                    await signIn(email, password);
+                  } else {
+                    const res = await signUp(email, password, displayName);
+                    if (res.needsEmailConfirmation) {
+                      setAuthNotice(
+                        'Account created! Check your inbox (and spam folder) for a confirmation link, then sign in below.',
+                      );
+                      setMode('signin');
+                    }
+                  }
+                } catch {
+                  // authError is already set in context
                 } finally {
                   setSubmitting(false);
                 }
@@ -108,7 +127,11 @@ const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
             <button
               type="button"
-              onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
+              onClick={() => {
+                clearAuthError();
+                setAuthNotice(null);
+                setMode(mode === 'signin' ? 'signup' : 'signin');
+              }}
               className="w-full text-center text-xs font-bold text-teal-700 hover:underline cursor-pointer"
             >
               {mode === 'signin'

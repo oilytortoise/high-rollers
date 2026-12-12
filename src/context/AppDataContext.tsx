@@ -150,10 +150,11 @@ export interface AppDataContextValue {
   isDemoMode: boolean;
   loading: boolean;
   authError: string | null;
+  clearAuthError: () => void;
   switchDemoUser: (userId: string) => void;
   resetDemoData: () => void;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string, displayName: string) => Promise<void>;
+  signUp: (email: string, password: string, displayName: string) => Promise<{ needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
   getProfile: (id?: string | null) => Profile | undefined;
   logGame: (input: LogGameInput) => Promise<Game>;
@@ -489,6 +490,8 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, []);
 
+  const clearAuthError = useCallback(() => setAuthError(null), []);
+
   const signIn = useCallback(async (email: string, password: string) => {
     if (!supabase) return;
     setAuthError(null);
@@ -500,17 +503,21 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   const signUp = useCallback(async (email: string, password: string, displayName: string) => {
-    if (!supabase) return;
+    if (!supabase) return { needsEmailConfirmation: false };
     setAuthError(null);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { display_name: displayName } },
+      options: {
+        data: { display_name: displayName },
+        emailRedirectTo: window.location.origin,
+      },
     });
     if (error) {
       setAuthError(error.message);
       throw error;
     }
+    return { needsEmailConfirmation: Boolean(data.user && !data.session) };
   }, []);
 
   const signOut = useCallback(async () => {
@@ -2896,6 +2903,7 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
     isDemoMode,
     loading,
     authError,
+    clearAuthError,
     switchDemoUser,
     resetDemoData,
     signIn,
