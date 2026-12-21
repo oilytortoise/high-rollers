@@ -205,7 +205,7 @@ export const ScoresheetScanner: React.FC<ScoresheetScannerProps> = ({
       )}
 
       {scanResult && selectedRow && (
-        <div className="p-4 rounded-3xl bg-white border-2 border-emerald-300 shadow-[0_4px_0_#D1FAE5] space-y-4">
+        <div className="p-4 rounded-3xl bg-white border-2 border-emerald-300 shadow-[0_2px_0_#D1FAE5] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-emerald-700 text-sm font-bold">
               <Sparkles className="h-4 w-4" />

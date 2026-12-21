@@ -277,7 +277,7 @@ export const FeedPage: React.FC = () => {
       </div>
 
       {/* Sub-Tabs */}
-      <div className="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_3px_0_#E5DEC9]">
+      <div className="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_2px_0_#E5DEC9]">
         <button
           type="button"
           onClick={() => changeTab('newsfeed')}
@@ -566,7 +566,6 @@ export const FeedPage: React.FC = () => {
 
               return (
                 <article key={post.id} className="alley-card overflow-hidden">
-                  {post.post_type === 'hype_match' && <div className="pin-stripe-bar" />}
                   <div className="p-4 sm:p-5 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <BowlerLink

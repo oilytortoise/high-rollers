@@ -35,6 +35,7 @@ import {
 } from '@/lib/bowling';
 import { computeNextMoves } from '@/lib/nextMoves';
 import { AddToCalendarButton } from '@/components/AddToCalendarButton';
+import { Avatar } from '@/components/Avatar';
 import { BowlerLink } from '@/components/BowlerLink';
 import { InviteMatchModal } from '@/components/InviteMatchModal';
 import type { ChallengeMode, EventRsvpStatus } from '@/types/database';
@@ -202,13 +203,18 @@ export const HomePage: React.FC = () => {
     <div className="space-y-5">
       {/* Greeting & Quick Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#1E2433]">
-            Hey {firstName}! 🎳
-          </h1>
-          <p className="text-xs sm:text-sm text-[#5A6478] font-medium mt-0.5">
-            Your leagues, upcoming matches, and alley buzz at a glance.
-          </p>
+        <div className="flex items-center gap-3.5">
+          <Link to="/profile" aria-label="View your profile" className="shrink-0 hover:opacity-90 transition">
+            <Avatar profile={currentUser} size="lg" />
+          </Link>
+          <div>
+            <h1 className="font-display font-bold text-2xl sm:text-3xl text-[#1E2433]">
+              Hey {firstName}! 🎳
+            </h1>
+            <p className="text-xs sm:text-sm text-[#5A6478] font-medium mt-0.5">
+              Your leagues, upcoming matches, and alley buzz at a glance.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -246,7 +252,6 @@ export const HomePage: React.FC = () => {
 
       {/* YOUR NEXT MOVE — Prioritized Guided Action Stack */}
       <section className="alley-card overflow-hidden">
-        <div className="pin-stripe-bar" />
         <div className="p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>

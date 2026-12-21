@@ -68,12 +68,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     <div className="min-h-screen bg-[#FBF8F3] text-[#1E2433] flex flex-col md:flex-row">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r-2 border-[#E6DFD2] z-30">
-        <div className="pin-stripe-bar shrink-0" />
         <div className="p-5 border-b-2 border-[#E6DFD2] flex items-center gap-3">
           <img
             src="/icon.svg"
             alt="High-Rollers"
-            className="h-11 w-11 rounded-2xl shadow-sm border-2 border-[#E6DFD2]"
+            className="h-11 w-11 shrink-0"
           />
           <div>
             <div className="font-display font-bold text-lg tracking-tight text-[#1E2433] leading-tight">
@@ -84,7 +83,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
 
         {activeSeason && (
-          <div className="mx-4 mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-[#133C47] to-[#154A54] text-white border-2 border-[#0B2B33] shadow-[0_3px_0_#C8DFDC]">
+          <div className="mx-4 mt-4 p-3.5 rounded-2xl bg-gradient-to-br from-[#133C47] to-[#154A54] text-white border-2 border-[#0B2B33] shadow-[0_2px_0_#C8DFDC]">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[10px] uppercase tracking-wider text-teal-200 font-bold">
                 Active Comp
@@ -178,7 +177,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <img
                 src="/icon.svg"
                 alt="High-Rollers"
-                className="h-8 w-8 rounded-xl border border-[#E6DFD2]"
+                className="h-8 w-8 shrink-0"
               />
               <div>
                 <div className="font-display font-bold text-sm leading-tight text-[#1E2433]">
@@ -254,7 +253,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               aria-hidden="true"
             />
             <div className="relative w-full max-w-sm bg-white border-l-2 border-[#E6DFD2] h-full flex flex-col shadow-2xl">
-              <div className="pin-stripe-bar shrink-0" />
               <div className="p-4 border-b-2 border-[#E6DFD2] flex items-center justify-between">
                 <div>
                   <h2 className="font-display font-bold text-base text-[#1E2433]">

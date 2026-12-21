@@ -241,7 +241,7 @@ export const LogScorePage: React.FC = () => {
       )}
 
       {/* Mode Selector */}
-      <div className="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_3px_0_#E5DEC9]">
+      <div className="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_2px_0_#E5DEC9]">
         {(
           [
             { id: 'scan', label: 'Snap Scoresheet', icon: Camera },

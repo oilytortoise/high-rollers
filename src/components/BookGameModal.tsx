@@ -87,7 +87,6 @@ export const BookGameModal: React.FC<BookGameModalProps> = ({ open, onClose, def
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2433]/45 backdrop-blur-xs">
       <div className="w-full max-w-lg rounded-3xl bg-white border-2 border-[#E6DFD2] shadow-2xl overflow-hidden">
-        <div className="pin-stripe-bar" />
         <div className="px-5 py-4 border-b-2 border-[#E6DFD2] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CalendarClock className="h-5 w-5 text-teal-600" />

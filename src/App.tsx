@@ -76,13 +76,12 @@ const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     return (
       <div className="min-h-screen bg-[#FBF8F3] flex items-center justify-center p-4">
         <div className="w-full max-w-md alley-card overflow-hidden">
-          <div className="pin-stripe-bar" />
           <div className="p-6 space-y-5">
             <div className="flex items-center gap-3">
               <img
                 src="/icon.svg"
                 alt="High-Rollers"
-                className="h-12 w-12 rounded-2xl border-2 border-[#E6DFD2]"
+                className="h-12 w-12 shrink-0"
               />
               <div>
                 <h1 className="font-display font-bold text-2xl text-[#1E2433]">
@@ -161,13 +160,12 @@ const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     return (
       <div className="min-h-screen bg-[#FBF8F3] flex items-center justify-center p-4">
         <div className="w-full max-w-md alley-card overflow-hidden">
-          <div className="pin-stripe-bar" />
           <div className="p-6 space-y-5">
             <div className="flex items-center gap-3">
               <img
                 src="/icon.svg"
                 alt="High-Rollers"
-                className="h-12 w-12 rounded-2xl border-2 border-[#E6DFD2]"
+                className="h-12 w-12 shrink-0"
               />
               <div>
                 <h1 className="font-display font-bold text-2xl text-[#1E2433]">

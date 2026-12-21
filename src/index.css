@@ -39,7 +39,7 @@
   background-color: #FFFFFF;
   border: 2px solid #E6DFD2;
   border-radius: 1.5rem;
-  box-shadow: 0 4px 0 #E5DEC9;
+  box-shadow: 0 2px 0 #E5DEC9;
 }
 
 .alley-btn-primary {
@@ -58,19 +58,6 @@
   box-shadow: 0 1px 0 #0F766E;
 }
 
-.pin-stripe-bar {
-  height: 6px;
-  width: 100%;
-  background: linear-gradient(
-    90deg,
-    #14B8A6 0%,
-    #14B8A6 42%,
-    #FBF8F3 42%,
-    #FBF8F3 58%,
-    #F43F5E 58%,
-    #F43F5E 100%
-  );
-}
 
 /* Custom warm stone scrollbar */
 ::-webkit-scrollbar {

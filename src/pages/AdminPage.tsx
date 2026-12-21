@@ -645,7 +645,6 @@ export const AdminPage: React.FC = () => {
           </button>
 
           <div className="alley-card overflow-hidden">
-            <div className="pin-stripe-bar" />
             <div className="p-5 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -718,7 +717,7 @@ export const AdminPage: React.FC = () => {
         )}
 
         {/* Inner Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_3px_0_#E5DEC9]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_2px_0_#E5DEC9]">
           {(
             [
               { id: 'players', label: 'Players & Fees' },
@@ -1749,7 +1748,6 @@ export const AdminPage: React.FC = () => {
 
             return (
               <div key={s.id} className="alley-card hover:!border-teal-400 transition overflow-hidden">
-                <div className="pin-stripe-bar" />
                 <div className="p-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -1819,7 +1817,7 @@ export const AdminPage: React.FC = () => {
 
       {/* GLOBAL ADMIN: MEMBERS & INVITES / SCORE DISPUTES / BROADCASTS */}
       <section className="space-y-4 pt-4 border-t-2 border-[#E6DFD2]">
-        <div className="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_3px_0_#E5DEC9] max-w-xl">
+        <div className="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_2px_0_#E5DEC9] max-w-xl">
           {(
             [
               { id: 'members', label: `Members & Invites (${state.profiles.length})` },

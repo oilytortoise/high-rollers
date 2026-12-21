@@ -343,7 +343,6 @@ export const LeaguePage: React.FC = () => {
 
       {/* Competition Banner */}
       <section className="alley-card overflow-hidden">
-        <div className="pin-stripe-bar" />
         <div className="p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -510,7 +509,7 @@ export const LeaguePage: React.FC = () => {
       )}
 
       {/* Sub-Tabs */}
-      <div className="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_3px_0_#E5DEC9]">
+      <div className="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border-2 border-[#E6DFD2] shadow-[0_2px_0_#E5DEC9]">
         {(
           [
             { id: 'standings', label: isTournament ? 'Bracket / Leaderboard' : 'Standings & Rules' },
