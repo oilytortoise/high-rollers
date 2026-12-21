@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
+  AtSign,
   Bell,
   Camera,
   CheckCheck,
@@ -314,7 +315,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-sm font-bold text-[#1E2433]">{n.title}</span>
+                        <span className="text-sm font-bold text-[#1E2433] flex items-center gap-1.5">
+                          {n.type === 'mention' && (
+                            <span className="inline-flex items-center justify-center h-4 w-4 rounded-full bg-teal-100 text-teal-700 shrink-0">
+                              <AtSign className="h-2.5 w-2.5" />
+                            </span>
+                          )}
+                          <span>{n.title}</span>
+                        </span>
                         {!n.read && (
                           <span className="h-2.5 w-2.5 rounded-full bg-teal-500 mt-1.5 shrink-0" />
                         )}

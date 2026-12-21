@@ -1274,7 +1274,7 @@ export function createInitialDemoState(): AppState {
       id: 'fc-1',
       post_id: 'fp-1',
       author_id: 'u-sam',
-      content: '222 in practice?! Better bring that energy tonight at 7:30!',
+      content: '222 in practice @Alex Mercer?! Better bring that energy tonight at 7:30!',
       created_at: isoAt(-1, 20, 35),
     },
     {
@@ -1351,6 +1351,16 @@ export function createInitialDemoState(): AppState {
   ];
 
   const notifications: AppState['notifications'] = [
+    {
+      id: 'n-mention-1',
+      user_id: 'u-alex',
+      type: 'mention',
+      title: 'Sam Chen tagged you in a comment',
+      body: '"222 in practice @Alex Mercer?! Better bring that energy tonight at 7:30!"',
+      link_to: '/feed?post=fp-1&comment=fc-1',
+      read: false,
+      created_at: isoAt(-1, 20, 35),
+    },
     {
       id: 'n-0',
       user_id: 'u-alex',

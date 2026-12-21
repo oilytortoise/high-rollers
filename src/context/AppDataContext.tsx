@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { createInitialDemoState } from '@/lib/demoData';
+import { extractMentionedProfiles } from '@/lib/mentions';
 import {
   DEFAULT_BONUS_RULES,
   DEFAULT_POINTS_CONFIG,
@@ -2171,8 +2172,31 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         ...prev,
         feedComments: [...prev.feedComments, newComment],
       }));
+
+      const mentionedProfiles = extractMentionedProfiles(
+        newComment.content,
+        state.profiles,
+        currentUser.id,
+      );
+      if (mentionedProfiles.length > 0) {
+        const snippet =
+          newComment.content.length > 90
+            ? `${newComment.content.slice(0, 87).trimEnd()}…`
+            : newComment.content;
+        const mentionNotifs: AppNotification[] = mentionedProfiles.map((tagged) => ({
+          id: uid('n'),
+          user_id: tagged.id,
+          type: 'mention',
+          title: `${currentUser.display_name} tagged you in a comment`,
+          body: `"${snippet}"`,
+          link_to: `/feed?post=${postId}&comment=${newComment.id}`,
+          read: false,
+          created_at: newComment.created_at,
+        }));
+        await pushNotifications(mentionNotifs);
+      }
     },
-    [currentUser, isDemoMode],
+    [currentUser, isDemoMode, state.profiles, pushNotifications],
   );
 
   const toggleFollow = useCallback(

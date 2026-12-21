@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Award,
@@ -29,6 +29,8 @@ import { AddToCalendarButton } from '@/components/AddToCalendarButton';
 import { BowlerLink } from '@/components/BowlerLink';
 import { HeadToHeadBadge } from '@/components/HeadToHeadBadge';
 import { InviteMatchModal } from '@/components/InviteMatchModal';
+import { MentionCommentInput } from '@/components/MentionCommentInput';
+import { MentionText } from '@/components/MentionText';
 import type { ChallengeMode, FeedPostType, ReactionType } from '@/types/database';
 
 type FeedTab = 'newsfeed' | 'challenges';
@@ -86,6 +88,9 @@ export const FeedPage: React.FC = () => {
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [posting, setPosting] = useState(false);
   const [commentInputs, setCommentInputs] = useState<Record<string, string>>({});
+  const commentInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const [highlightedPostId, setHighlightedPostId] = useState<string | null>(null);
+  const [highlightedCommentId, setHighlightedCommentId] = useState<string | null>(null);
 
   // Invite / Challenge modals
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -104,6 +109,32 @@ export const FeedPage: React.FC = () => {
   useEffect(() => {
     const t = searchParams.get('tab');
     if (t === 'challenges' || t === 'newsfeed') setActiveTab(t);
+
+    const targetPost = searchParams.get('post');
+    const targetComment = searchParams.get('comment');
+    if (targetPost) {
+      setActiveTab('newsfeed');
+      setPostFilter('all');
+      setHighlightedPostId(targetPost);
+      setHighlightedCommentId(targetComment);
+
+      const scrollTimer = window.setTimeout(() => {
+        const el =
+          (targetComment ? document.getElementById(`comment-${targetComment}`) : null) ??
+          document.getElementById(`post-${targetPost}`);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 80);
+
+      const clearTimer = window.setTimeout(() => {
+        setHighlightedPostId(null);
+        setHighlightedCommentId(null);
+      }, 3600);
+
+      return () => {
+        window.clearTimeout(scrollTimer);
+        window.clearTimeout(clearTimer);
+      };
+    }
   }, [searchParams]);
 
   const changeTab = (tab: FeedTab) => {
@@ -565,7 +596,15 @@ export const FeedPage: React.FC = () => {
               const isFollowing = followingSet.has(post.author_id);
 
               return (
-                <article key={post.id} className="alley-card overflow-hidden">
+                <article
+                  key={post.id}
+                  id={`post-${post.id}`}
+                  className={`alley-card transition-shadow ${
+                    highlightedPostId === post.id && !highlightedCommentId
+                      ? 'ring-2 ring-teal-400'
+                      : ''
+                  }`}
+                >
                   <div className="p-4 sm:p-5 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <BowlerLink
@@ -751,19 +790,62 @@ export const FeedPage: React.FC = () => {
                     {/* Comments */}
                     {comments.length > 0 && (
                       <div className="space-y-1.5 pt-1">
-                        {comments.map((c) => (
-                          <div
-                            key={c.id}
-                            className="px-3 py-2 rounded-xl bg-[#FAF6EE] text-xs flex flex-wrap items-baseline gap-1.5"
-                          >
-                            <BowlerLink
-                              profile={getProfile(c.author_id)}
-                              playerId={c.author_id}
-                              showAvatar={false}
-                            />
-                            <span className="text-[#1E2433]">{c.content}</span>
-                          </div>
-                        ))}
+                        {comments.map((c) => {
+                          const commentAuthor = getProfile(c.author_id);
+                          const isHighlighted = highlightedCommentId === c.id;
+                          return (
+                            <div
+                              key={c.id}
+                              id={`comment-${c.id}`}
+                              className={`px-3 py-2 rounded-xl text-xs flex items-baseline justify-between gap-2 transition ${
+                                isHighlighted
+                                  ? 'bg-teal-50 ring-2 ring-teal-400'
+                                  : 'bg-[#FAF6EE]'
+                              }`}
+                            >
+                              <div className="flex flex-wrap items-baseline gap-1.5 min-w-0">
+                                <BowlerLink
+                                  profile={commentAuthor}
+                                  playerId={c.author_id}
+                                  showAvatar={false}
+                                />
+                                <MentionText
+                                  content={c.content}
+                                  profiles={state.profiles}
+                                  currentUserId={currentUser?.id}
+                                  className="text-[#1E2433] break-words"
+                                />
+                              </div>
+                              {commentAuthor && commentAuthor.id !== currentUser?.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const tagPrefix = `@${commentAuthor.display_name} `;
+                                    setCommentInputs((prev) => {
+                                      const existing = prev[post.id] || '';
+                                      if (existing.includes(tagPrefix.trim())) return prev;
+                                      const next = existing
+                                        ? `${existing.trimEnd()} ${tagPrefix}`
+                                        : tagPrefix;
+                                      return { ...prev, [post.id]: next };
+                                    });
+                                    requestAnimationFrame(() => {
+                                      const el = commentInputRefs.current[post.id];
+                                      if (el) {
+                                        el.focus();
+                                        const len = el.value.length;
+                                        el.setSelectionRange(len, len);
+                                      }
+                                    });
+                                  }}
+                                  className="text-[10px] font-bold text-[#7D8799] hover:text-teal-700 shrink-0 cursor-pointer"
+                                >
+                                  Reply
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
 
@@ -777,18 +859,25 @@ export const FeedPage: React.FC = () => {
                       }}
                       className="flex gap-2"
                     >
-                      <input
-                        type="text"
+                      <MentionCommentInput
                         value={commentInputs[post.id] || ''}
-                        onChange={(e) =>
-                          setCommentInputs((prev) => ({ ...prev, [post.id]: e.target.value }))
+                        onChange={(val) =>
+                          setCommentInputs((prev) => ({ ...prev, [post.id]: val }))
                         }
-                        placeholder="Drop a comment…"
-                        className="flex-1 px-3 py-1.5 rounded-xl bg-[#FAF6EE] border border-[#E6DFD2] text-xs text-[#1E2433] focus:outline-none focus:border-teal-500"
+                        profiles={state.profiles}
+                        currentUserId={currentUser?.id}
+                        inputRef={{
+                          get current() {
+                            return commentInputRefs.current[post.id] ?? null;
+                          },
+                          set current(el: HTMLInputElement | null) {
+                            commentInputRefs.current[post.id] = el;
+                          },
+                        }}
                       />
                       <button
                         type="submit"
-                        className="px-3 py-1.5 rounded-xl bg-teal-500 text-white text-xs font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-teal-500 text-white text-xs font-bold cursor-pointer shrink-0"
                       >
                         Send
                       </button>

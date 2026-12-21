@@ -378,6 +378,7 @@ export interface AppNotification {
     | 'fee'
     | 'score'
     | 'social'
+    | 'mention'
     | 'achievement';
   title: string;
   body: string;
