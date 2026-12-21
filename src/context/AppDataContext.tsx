@@ -72,6 +72,24 @@ function makeInviteCode(len = 4): string {
   return out;
 }
 
+async function extractEdgeFunctionError(
+  error: unknown,
+  fallback = 'Edge Function request failed.',
+): Promise<string> {
+  const errObj = error as { message?: string; context?: Response } | null;
+  const ctx = errObj?.context;
+  if (ctx && typeof ctx.clone === 'function') {
+    try {
+      const body = (await ctx.clone().json()) as { error?: string; message?: string } | null;
+      if (body?.error) return body.error;
+      if (body?.message) return body.message;
+    } catch {
+      // Fall through to default error message
+    }
+  }
+  return errObj?.message || fallback;
+}
+
 function makeClubInviteCode(len = 10): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let out = '';
@@ -2696,22 +2714,14 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
             redirectTo: window.location.origin,
           },
         });
-        if (error) return { ok: false, error: error.message };
+        if (error) {
+          return {
+            ok: false,
+            error: await extractEdgeFunctionError(error, 'Could not send invite.'),
+          };
+        }
         if (data?.error) return { ok: false, error: data.error };
 
-        if (currentUser) {
-          try {
-            await supabase.from('club_invites').insert({
-              code: makeClubInviteCode(),
-              email: cleanEmail,
-              invited_by: currentUser.id,
-              status: 'accepted',
-              accepted_by: data?.user?.id ?? null,
-            });
-          } catch {
-            // Non-blocking audit insert
-          }
-        }
         await fetchSupabaseState();
         return { ok: true };
       }
@@ -2750,7 +2760,12 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const { data, error } = await supabase.functions.invoke('admin-users', {
           body: { action: 'delete_user', userId },
         });
-        if (error) return { ok: false, error: error.message };
+        if (error) {
+          return {
+            ok: false,
+            error: await extractEdgeFunctionError(error, 'Could not delete user.'),
+          };
+        }
         if (data?.error) return { ok: false, error: data.error };
       }
 

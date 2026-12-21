@@ -10,6 +10,17 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+function makeClubInviteCode(len = 10): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  let out = "";
+  for (let i = 0; i < len; i++) {
+    out += chars[bytes[i] % chars.length];
+  }
+  return `HR-${out}`;
+}
+
 interface AdminUsersBody {
   action: "invite_email" | "delete_user";
   email?: string;
@@ -83,14 +94,42 @@ serve(async (req: Request) => {
           ? rawRedirectTo
           : undefined;
 
+      const inviteCode = makeClubInviteCode();
+      const { data: createdInvite, error: inviteRowErr } = await adminClient
+        .from("club_invites")
+        .insert({
+          code: inviteCode,
+          email,
+          invited_by: caller.id,
+          status: "pending",
+        })
+        .select("id, code")
+        .single();
+
+      if (inviteRowErr || !createdInvite) {
+        return new Response(
+          JSON.stringify({
+            error: inviteRowErr?.message || "Failed to create club invite record.",
+          }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
       const { data, error } = await adminClient.auth.admin.inviteUserByEmail(email, {
         data: {
           display_name: body.displayName?.trim() || email.split("@")[0],
+          invite_code: createdInvite.code,
         },
         ...(safeRedirectTo ? { redirectTo: safeRedirectTo } : {}),
       });
 
       if (error) {
+        await adminClient
+          .from("club_invites")
+          .delete()
+          .eq("id", createdInvite.id)
+          .eq("status", "pending");
+
         return new Response(
           JSON.stringify({ error: error.message }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },

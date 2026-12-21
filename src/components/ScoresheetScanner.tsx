@@ -117,7 +117,18 @@ export const ScoresheetScanner: React.FC<ScoresheetScannerProps> = ({
           },
         });
         if (fnErr || !data?.bowlers?.length) {
-          throw new Error(fnErr?.message || data?.error || 'Could not parse scoresheet.');
+          let message = data?.error || fnErr?.message || 'Could not parse scoresheet.';
+          const ctx = (fnErr as { context?: Response } | null)?.context;
+          if (ctx && typeof ctx.clone === 'function') {
+            try {
+              const body = (await ctx.clone().json()) as { error?: string; message?: string } | null;
+              if (body?.error) message = body.error;
+              else if (body?.message) message = body.message;
+            } catch {
+              // Fall through to default error message
+            }
+          }
+          throw new Error(message);
         }
         setScanResult(data as ScanResult);
         setSelectedIdx(0);
